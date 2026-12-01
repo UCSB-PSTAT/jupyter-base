@@ -2,7 +2,7 @@ pipeline {
     agent none
     triggers { cron('H H(0-2) * * 1') }
     environment {
-        JUPYTER_VERSION = '7.5.3'
+        JUPYTER_VERSION = '7.6.5'
         CONTAINER_REGISTRY  = 'registry.cloud.college.ucsb.edu'
     }
     stages {
@@ -88,7 +88,7 @@ pipeline {
                                                 sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME python -c "from scipy import linalg, optimize"'
                                             }
                                             sh 'podman run -it --rm --pull=never localhost/$IMAGE_NAME jupyter labextension list | grep "@jupyter-ai" | grep "@jupyter-ai.*enabled.*OK"'
-                                            sh 'podman run -d --name=$IMAGE_NAME --network=slirp4netns --rm --pull=never -p 8888:8888 localhost/$IMAGE_NAME start-notebook.sh --NotebookApp.token="jenkinstest"'
+                                            sh 'podman run -d --name=$IMAGE_NAME --network=pasta --rm --pull=never -p 8888:8888 localhost/$IMAGE_NAME start-notebook.sh --NotebookApp.token="jenkinstest"'
                                             sh 'sleep 10 && curl -v http://localhost:8888/lab?token=jenkinstest 2>&1 | grep -P "HTTP\\S+\\s200\\s+[\\w\\s]+\\s*$" || ( sleep 30 && curl -v http://localhost:8888/lab?token=jenkinstest 2>&1 | grep -P "HTTP\\S+\\s200\\s+[\\w\\s]+\\s*$" )'
                                             sh 'curl -v http://localhost:8888/tree?token=jenkinstest 2>&1 | grep -P "HTTP\\S+\\s200\\s+[\\w\\s]+\\s*$"'
                                         } catch (e) {

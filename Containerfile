@@ -1,4 +1,4 @@
-FROM quay.io/jupyter/base-notebook:notebook-7.5.5
+FROM quay.io/jupyter/base-notebook:notebook-7.6.5
 USER root
 
 ENV PIP_NO_CACHE_DIR=1
@@ -45,7 +45,7 @@ RUN apt update -qq && \
     git config --system filter.lfs.smudge "git-lfs smudge -- %filter-replica" && \
     git config --system filter.lfs.process "git-lfs filter-process"
 
-RUN mamba install -y -c conda-forge --freeze-installed\
+RUN conda install -y -c conda-forge --freeze-installed\
     "jupyter-ai=2.*"\
     jupyterlab-git\
     jupyterthemes\
