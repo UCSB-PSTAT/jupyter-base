@@ -1,4 +1,4 @@
-FROM quay.io/jupyter/base-notebook:notebook-7.5.5
+FROM quay.io/jupyter/base-notebook:notebook-7.6.5
 USER root
 
 ENV PIP_NO_CACHE_DIR=1
