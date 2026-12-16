@@ -58,7 +58,6 @@ RUN conda run pip --no-cache-dir install 'jupyter-ai<3.0' langchain-openai opena
     rm /tmp/patch_python_types.py
 
 RUN conda install -y -c conda-forge --freeze-installed\
-    "jupyter-ai=2.*"\
     jupyterlab-git\
     jupyterthemes\
     matplotlib\
