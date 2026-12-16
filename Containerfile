@@ -7,7 +7,7 @@ ENV PIP_NO_CACHE_DIR=1
 
 RUN echo 'Acquire::Retries "15";' > /etc/apt/apt.conf.d/80-retries
 
-RUN apt update -qq && \
+RUN for attempt in 1 2 3 4 5; do apt update -qq && \
     apt upgrade -y && \
     apt install -y \
         software-properties-common \
@@ -41,6 +41,7 @@ RUN apt update -qq && \
         libnlopt-dev \
         libboost-all-dev \
         wget && \
+    break ; done ; \
     apt-get clean &&\
     ## Configure git lfs and R for all system users
     git config --system filter.lfs.clean "git-lfs clean -- %filter-replica" && \
