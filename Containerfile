@@ -48,15 +48,22 @@ RUN for attempt in 1 2 3 4 5; do apt update -qq && \
     git config --system filter.lfs.smudge "git-lfs smudge -- %filter-replica" && \
     git config --system filter.lfs.process "git-lfs filter-process"
 
+COPY patch_python_types.py /tmp/patch_python_types.py
+RUN conda run pip --no-cache-dir install 'jupyter-ai<3.0' langchain-openai openai && \
+    python3 /tmp/patch_python_types.py \
+    /opt/conda/lib/python3.14/site-packages/jupyter_ai \
+    /opt/conda/lib/python3.14/site-packages/langchain \
+    /opt/conda/lib/python3.14/site-packages/langchain_community \
+    /opt/conda/lib/python3.14/site-packages/langchain_core && \
+    rm /tmp/patch_python_types.py
+
 RUN conda install -y -c conda-forge --freeze-installed\
     "jupyter-ai=2.*"\
     jupyterlab-git\
     jupyterthemes\
-    langchain-openai\
     matplotlib\
     nbgitpuller\
     numpy\
-    openai\
     pandas &&\
     conda clean -afy &&\
     jupyter server extension enable --py nbgitpuller --sys-prefix &&\
