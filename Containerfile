@@ -3,7 +3,8 @@ USER root
 
 ENV PIP_NO_CACHE_DIR=1
 
-#RUN sed -i 's,URIs: http://archive.ubuntu.com/ubuntu/,URIs: https://ftp.ucsb.edu/ubuntu,g;s,Suites: resolute resolute-updates resolute-backports,Suites: resolute resolute-updates resolute-backports resolute-security,g' /etc/apt/sources.list.d/ubuntu.sources
+RUN sed -i 's,URIs: http://archive.ubuntu.com/ubuntu/,URIs: https://ftp.ucsb.edu/ubuntu,g;s,Suites: resolute resolute-updates resolute-backports,Suites: resolute resolute-updates resolute-backports resolute-security,g' /etc/apt/sources.list.d/ubuntu.sources && \
+    echo 'Acquire::Retries "15";' > /etc/apt/apt.conf.d/80-retries
 
 RUN apt update -qq && \
     apt upgrade -y && \
