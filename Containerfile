@@ -3,9 +3,11 @@ USER root
 
 ENV PIP_NO_CACHE_DIR=1
 
-RUN sed -i 's,URIs: http://archive.ubuntu.com/ubuntu/,URIs: https://ftp.ucsb.edu/ubuntu,g;s,Suites: noble noble-updates noble-backports,Suites: noble noble-updates noble-backports noble-security,g' /etc/apt/sources.list.d/ubuntu.sources
+#RUN sed -i 's,URIs: http://archive.ubuntu.com/ubuntu/,URIs: https://ftp.ucsb.edu/ubuntu,g;s,Suites: resolute resolute-updates resolute-backports,Suites: resolute resolute-updates resolute-backports resolute-security,g' /etc/apt/sources.list.d/ubuntu.sources
 
-RUN apt update -qq && \
+RUN echo 'Acquire::Retries "15";' > /etc/apt/apt.conf.d/80-retries
+
+RUN for attempt in 1 2 3 4 5; do apt update -qq && \
     apt upgrade -y && \
     apt install -y \
         software-properties-common \
@@ -39,21 +41,28 @@ RUN apt update -qq && \
         libnlopt-dev \
         libboost-all-dev \
         wget && \
+    break ; done ; \
     apt-get clean &&\
     ## Configure git lfs and R for all system users
     git config --system filter.lfs.clean "git-lfs clean -- %filter-replica" && \
     git config --system filter.lfs.smudge "git-lfs smudge -- %filter-replica" && \
     git config --system filter.lfs.process "git-lfs filter-process"
 
+COPY patch_python_types.py /tmp/patch_python_types.py
+RUN conda run pip --no-cache-dir install 'jupyter-ai<3.0' langchain-openai openai && \
+    python3 /tmp/patch_python_types.py \
+    /opt/conda/lib/python3.14/site-packages/jupyter_ai \
+    /opt/conda/lib/python3.14/site-packages/langchain \
+    /opt/conda/lib/python3.14/site-packages/langchain_community \
+    /opt/conda/lib/python3.14/site-packages/langchain_core && \
+    rm /tmp/patch_python_types.py
+
 RUN conda install -y -c conda-forge --freeze-installed\
-    "jupyter-ai=2.*"\
     jupyterlab-git\
     jupyterthemes\
-    langchain-openai\
     matplotlib\
     nbgitpuller\
     numpy\
-    openai\
     pandas &&\
     conda clean -afy &&\
     jupyter server extension enable --py nbgitpuller --sys-prefix &&\
